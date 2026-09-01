@@ -1,0 +1,157 @@
+import threading
+import tkinter as tk
+from tkinter import messagebox, ttk
+import yt_dlp
+
+
+def start_download():
+  url = url_entry.get().strip()
+  choice = var.get()
+
+  if not url:
+    messagebox.showerror("خطأ", "الرجاء إدخال رابط الفيديو أولاً!")
+    return
+
+  status_label.config(text="جاري التحميل... يرجى الانتظار", fg="#ff6600")
+  download_btn.config(state=tk.DISABLED)
+
+  threading.Thread(
+      target=run_download, args=(url, choice), daemon=True
+  ).start()
+
+
+def run_download(url, choice):
+  try:
+    if choice == "audio":
+      ydl_opts = {
+          "format": "bestaudio/best",
+          "postprocessors": [
+              {
+                  "key": "FFmpegExtractAudio",
+                  "preferredcodec": "mp3",
+                  "preferredquality": "192",
+              }
+          ],
+      }
+    else:
+      ydl_opts = {
+          "format": "best",
+      }
+
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+      ydl.download([url])
+
+    root.after(
+        0,
+        lambda: [
+            status_label.config(text="تم التحميل بنجاح! 🎉", fg="#00ff66"),
+            download_btn.config(state=tk.NORMAL),
+            messagebox.showinfo("نجاح", "تم تحميل الملف بنجاح!"),
+        ],
+    )
+  except Exception as e:
+    root.after(
+        0,
+        lambda: [
+            status_label.config(text="فشلت عملية التحميل!", fg="#ff0000"),
+            download_btn.config(state=tk.NORMAL),
+            messagebox.showerror("خطأ", f"حدث خطأ:\n{str(e)}"),
+        ],
+    )
+
+
+# --- تصميم الواجهة (GUI) ---
+root = tk.Tk()
+root.title("YT-DLP Downloader")
+root.geometry("450x380")
+root.config(bg="#121212")
+root.resizable(False, False)
+
+# عنوان التطبيق
+title_label = tk.Label(
+    root,
+    text="تحميل الفيديوهات والأصوات\nDownloading videos and audio",
+    font=("Arial", 14, "bold"),
+    bg="#121212",
+    fg="#ff6600",
+    justify="center",
+)
+title_label.pack(pady=15)
+
+# حقل إدخال الرابط
+url_label = tk.Label(
+    root,
+    text="أدخل رابط الفيديو (Enter URL):",
+    font=("Arial", 11),
+    bg="#121212",
+    fg="#ffffff",
+)
+url_label.pack(anchor="w", padx=30)
+
+url_entry = tk.Entry(
+    root,
+    font=("Arial", 11),
+    bg="#1e1e1e",
+    fg="#ffffff",
+    insertbackground="#ff6600",
+    relief="solid",
+    bd=1,
+)
+url_entry.pack(fill="x", padx=30, pady=5, ipady=5)
+
+# خيارات التحميل (صوت أم فيديو)
+options_frame = tk.Frame(root, bg="#121212")
+options_frame.pack(pady=15)
+
+var = tk.StringVar(value="video")
+
+video_radio = tk.Radiobutton(
+    options_frame,
+    text="فيديو (Video)",
+    variable=var,
+    value="video",
+    font=("Arial", 11),
+    bg="#121212",
+    fg="#ffffff",
+    selectcolor="#1e1e1e",
+    activebackground="#121212",
+    activeforeground="#ff6600",
+)
+video_radio.pack(side=tk.LEFT, padx=15)
+
+audio_radio = tk.Radiobutton(
+    options_frame,
+    text="صوت فقط (MP3)",
+    variable=var,
+    value="audio",
+    font=("Arial", 11),
+    bg="#121212",
+    fg="#ffffff",
+    selectcolor="#1e1e1e",
+    activebackground="#121212",
+    activeforeground="#ff6600",
+)
+audio_radio.pack(side=tk.LEFT, padx=15)
+
+# زر التحميل باللون البرتقالي الفاقع
+download_btn = tk.Button(
+    root,
+    text="بدء التحميل.Start downloading",
+    command=start_download,
+    font=("Arial", 12, "bold"),
+    bg="#ff6600",
+    fg="#121212",
+    activebackground="#e05a00",
+    activeforeground="#ffffff",
+    relief="flat",
+    cursor="hand2",
+)
+download_btn.pack(fill="x", padx=30, pady=15, ipady=8)
+
+# نص الحالة
+status_label = tk.Label(
+    root, text="", font=("Arial", 10), bg="#121212", fg="#ff6600"
+)
+status_label.pack(pady=5)
+
+root.mainloop()
