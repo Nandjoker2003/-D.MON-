@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D.MON — تحميل الفيديوهات والصوتيات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #121212;
+      --surface: #1b1b1b;
+      --surface-2: #242424;
+      --border: #303030;
+      --accent: #ff6600;
+      --accent-hover: #e05a00;
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 20px 16px 48px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #121212;
+      font-weight: 800;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .auth-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px 4px 6px;
+      font-size: 13px;
+    }
+    .user-pill img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #121212;
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 16px;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); }
+    .btn-google {
+      background: #fff;
+      color: #1f1f1f;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    input[type="url"] {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+    input[type="url"]:focus { border-color: var(--accent); }
+    .mode-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .mode-option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .mode-option input { accent-color: var(--accent); }
+    .mode-option.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(255, 102, 0, 0.08);
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.info { background: rgba(255, 102, 0, 0.12); color: #ffb380; border: 1px solid rgba(255, 102, 0, 0.3); }
+    .status.ok { background: rgba(34, 197, 94, 0.12); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.3); }
+    .status.err { background: rgba(239, 68, 68, 0.12); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .popup-fallback {
+      margin-top: 10px;
+      display: none;
+    }
+    .popup-fallback.show { display: block; }
+    .result-head {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .result-thumb {
+      width: 160px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 10px;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .result-meta { flex: 1; min-width: 180px; }
+    .result-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .result-sub { font-size: 12px; color: var(--muted); }
+    .formats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .format-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .format-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .history-meta { flex: 1; min-width: 180px; }
+    .history-title { font-size: 14px; font-weight: 600; }
+    .history-sub { font-size: 12px; color: var(--muted); }
+    .empty { font-size: 13px; color: var(--muted); text-align: center; padding: 14px 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">DM</div>
+        <div>
+          <h1>D.MON</h1>
+          <p>تحميل الفيديوهات والصوتيات</p>
+        </div>
+      </div>
+      <div class="auth-area">
+        <button id="signInBtn" class="btn btn-google" type="button">تسجيل الدخول بحساب Google</button>
+        <div id="userPill" class="user-pill hidden">
+          <img id="userAvatar" alt="صورة الحساب" />
+          <span id="userName"></span>
+          <button id="signOutBtn" class="btn btn-secondary btn-sm" type="button">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <form id="extractForm">
+          <label for="urlInput">أدخل رابط الفيديو (Enter URL):</label>
+          <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." required />
+
+          <div class="mode-group">
+            <label class="mode-option active" id="modeVideoLabel">
+              <input type="radio" name="mode" value="video" checked />
+              فيديو (Video)
+            </label>
+            <label class="mode-option" id="modeAudioLabel">
+              <input type="radio" name="mode" value="audio" />
+              صوت فقط (Audio)
+            </label>
+          </div>
+
+          <button id="extractBtn" class="btn btn-primary" type="submit">استخراج روابط التحميل</button>
+        </form>
+
+        <div id="statusBox" class="status" role="status"></div>
+        <div id="popupFallback" class="popup-fallback">
+          <a id="openBrowserLink" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">
+            Open in Browser to Sign In (افتح في المتصفح لتسجيل الدخول)
+          </a>
+        </div>
+      </section>
+
+      <section id="resultCard" class="card hidden">
+        <h2>نتيجة الاستخراج</h2>
+        <div class="result-head">
+          <img id="resultThumb" class="result-thumb hidden" alt="صورة مصغرة" />
+          <div class="result-meta">
+            <div id="resultTitle" class="result-title"></div>
+            <div id="resultSub" class="result-sub"></div>
+            <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+              <a id="bestDirectLink" class="btn btn-primary" style="width:auto; padding:8px 16px; font-size:13px;" target="_blank" rel="noopener noreferrer">تحميل مباشر</a>
+              <button id="saveHistoryBtn" class="btn btn-secondary btn-sm" type="button">حفظ في السجل</button>
+            </div>
+          </div>
+        </div>
+        <div id="formatsList" class="formats-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>سجل التحميلات المحفوظة</h2>
+        <div id="historyContainer">
+          <p class="empty">سجّل الدخول بحساب Google لعرض وحفظ سجل تحميلاتك.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged,
+    } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      where,
+      serverTimestamp,
+    } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+
+    // Redirect 127.0.0.1 to localhost so authorized domains work cleanly
+    const standaloneUrl = new URL(window.location.href);
+    if (standaloneUrl.hostname === '127.0.0.1') {
+      standaloneUrl.hostname = 'localhost';
+      window.location.replace(standaloneUrl.toString());
+    }
+
+    const statusBox = document.getElementById('statusBox');
+    const popupFallback = document.getElementById('popupFallback');
+    const openBrowserLink = document.getElementById('openBrowserLink');
+    openBrowserLink.href = standaloneUrl.toString();
+
+    const signInBtn = document.getElementById('signInBtn');
+    const signOutBtn = document.getElementById('signOutBtn');
+    const userPill = document.getElementById('userPill');
+    const userAvatar = document.getElementById('userAvatar');
+    const userName = document.getElementById('userName');
+
+    const extractForm = document.getElementById('extractForm');
+    const urlInput = document.getElementById('urlInput');
+    const extractBtn = document.getElementById('extractBtn');
+    const modeVideoLabel = document.getElementById('modeVideoLabel');
+    const modeAudioLabel = document.getElementById('modeAudioLabel');
+
+    const resultCard = document.getElementById('resultCard');
+    const resultThumb = document.getElementById('resultThumb');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultSub = document.getElementById('resultSub');
+    const bestDirectLink = document.getElementById('bestDirectLink');
+    const saveHistoryBtn = document.getElementById('saveHistoryBtn');
+    const formatsList = document.getElementById('formatsList');
+    const historyContainer = document.getElementById('historyContainer');
+
+    function showStatus(msg, kind = 'info') {
+      statusBox.textContent = msg;
+      statusBox.className = `status show ${kind}`;
+    }
+    function hideStatus() {
+      statusBox.className = 'status';
+    }
+
+    document.querySelectorAll('input[name="mode"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        modeVideoLabel.classList.toggle('active', radio.value === 'video' && radio.checked);
+        modeAudioLabel.classList.toggle('active', radio.value === 'audio' && radio.checked);
+      });
+    });
+
+    const cfgResp = await fetch('/api/config');
+    if (!cfgResp.ok) {
+      showStatus('تعذر تحميل إعدادات الاتصال.', 'err');
+      throw new Error('Failed to load config');
+    }
+    const firebaseConfig = await cfgResp.json();
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+
+    const OperationType = {
+      CREATE: 'create',
+      UPDATE: 'update',
+      DELETE: 'delete',
+      LIST: 'list',
+      GET: 'get',
+      WRITE: 'write',
+    };
+
+    function handleFirestoreError(error, operationType, path) {
+      const u = auth.currentUser;
+      const errInfo = {
+        error: error instanceof Error ? error.message : String(error),
+        operationType,
+        path,
+        authInfo: {
+          userId: u?.uid ?? null,
+          email: u?.email ?? null,
+          emailVerified: u?.emailVerified ?? null,
+          isAnonymous: u?.isAnonymous ?? null,
+          tenantId: u?.tenantId ?? null,
+          providerInfo:
+            u?.providerData?.map((p) => ({
+              providerId: p.providerId,
+              email: p.email,
+            })) || [],
+        },
+      };
+      console.error('Firestore Error: ', JSON.stringify(errInfo));
+      throw new Error(JSON.stringify(errInfo));
+    }
+
+    async function ensureSignedIn() {
+      if (auth.currentUser) return auth.currentUser;
+      try {
+        popupFallback.classList.remove('show');
+        const result = await signInWithPopup(auth, new GoogleAuthProvider());
+        return result.user;
+      } catch (err) {
+        const code = err?.code || '';
+        if (
+          window.self !== window.top ||
+          code === 'auth/popup-blocked' ||
+          code === 'auth/popup-closed-by-user' ||
+          code === 'auth/cancelled-popup-request' ||
+          code === 'auth/unauthorized-domain'
+        ) {
+          popupFallback.classList.add('show');
+        }
+        showStatus('تعذر إتمام تسجيل الدخول بحساب Google. جرّب فتح الصفحة في المتصفح مباشرة.', 'err');
+        return null;
+      }
+    }
+
+    signInBtn.addEventListener('click', async () => {
+      const user = await ensureSignedIn();
+      if (user) showStatus(`مرحباً ${user.displayName || user.email}`, 'ok');
+    });
+
+    signOutBtn.addEventListener('click', async () => {
+      await signOut(auth);
+      showStatus('تم تسجيل الخروج بنجاح.', 'info');
+    });
+
+    let unsubHistory = null;
+    let lastResult = null;
+
+    function formatDuration(sec) {
+      if (!sec || sec <= 0) return '';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '';
+      const mb = bytes / (1024 * 1024);
+      return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+    }
+
+    function renderHistory(items) {
+      historyContainer.textContent = '';
+      if (!items.length) {
+        const p = document.createElement('p');
+        p.className = 'empty';
+        p.textContent = 'لا توجد عناصر محفوظة بعد.';
+        historyContainer.appendChild(p);
+        return;
+      }
+
+      const list = document.createElement('div');
+      list.className = 'history-list';
+      items.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'history-item';
+
+        const meta = document.createElement('div');
+        meta.className = 'history-meta';
+
+        const t = document.createElement('div');
+        t.className = 'history-title';
+        t.textContent = item.title || 'بدون عنوان';
+
+        const sub = document.createElement('div');
+        sub.className = 'history-sub';
+        const modeText = item.mode === 'audio' ? 'صوت' : 'فيديو';
+        sub.textContent = `${modeText} • ${item.ext || ''}${item.uploader ? ' • ' + item.uploader : ''}`;
+
+        meta.appendChild(t);
+        meta.appendChild(sub);
+
+        const actions = document.createElement('div');
+        actions.className = 'format-actions';
+
+        const openLink = document.createElement('a');
+        openLink.className = 'btn btn-secondary btn-sm';
+        openLink.textContent = 'إعادة استخدام';
+        openLink.href = '#';
+        openLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          urlInput.value = item.sourceUrl || '';
+          const radio = document.querySelector(`input[name="mode"][value="${item.mode === 'audio' ? 'audio' : 'video'}"]`);
+          if (radio) {
+            radio.checked = true;
+            radio.dispatchEvent(new Event('change'));
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-danger btn-sm';
+        delBtn.type = 'button';
+        delBtn.textContent = 'حذف';
+        delBtn.addEventListener('click', async () => {
+          try {
+            await deleteDoc(doc(db, 'downloads', item.id));
+          } catch (err) {
+            try {
+              handleFirestoreError(err, OperationType.DELETE, `downloads/${item.id}`);
+            } catch {
+              showStatus('تعذر حذف العنصر من السجل.', 'err');
+            }
+          }
+        });
+
+        actions.appendChild(openLink);
+        actions.appendChild(delBtn);
+
+        row.appendChild(meta);
+        row.appendChild(actions);
+        list.appendChild(row);
+      });
+      historyContainer.appendChild(list);
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsubHistory) {
+        unsubHistory();
+        unsubHistory = null;
+      }
+
+      if (!user) {
+        signInBtn.classList.remove('hidden');
+        userPill.classList.add('hidden');
+        historyContainer.textContent = '';
+        const p = document.createElement('p');
+        p.className = 'empty';
+        p.textContent = 'سجّل الدخول بحساب Google لعرض وحفظ سجل تحميلاتك.';
+        historyContainer.appendChild(p);
+        return;
+      }
+
+      popupFallback.classList.remove('show');
+      signInBtn.classList.add('hidden');
+      userPill.classList.remove('hidden');
+      userName.textContent = user.displayName || user.email || 'مستخدم';
+      if (user.photoURL) {
+        userAvatar.src = user.photoURL;
+        userAvatar.classList.remove('hidden');
+      } else {
+        userAvatar.classList.add('hidden');
+      }
+
+      const q = query(collection(db, 'downloads'), where('ownerId', '==', user.uid));
+      unsubHistory = onSnapshot(
+        q,
+        (snap) => {
+          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          items.sort((a, b) => {
+            const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+            const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+            return tb - ta;
+          });
+          renderHistory(items);
+        },
+        (err) => {
+          try {
+            handleFirestoreError(err, OperationType.LIST, 'downloads');
+          } catch {
+            showStatus('تعذر قراءة سجل التحميلات.', 'err');
+          }
+        }
+      );
+    });
+
+    function renderResult(data) {
+      lastResult = data;
+      resultCard.classList.remove('hidden');
+      resultTitle.textContent = data.title || 'بدون عنوان';
+
+      const parts = [];
+      if (data.uploader) parts.push(data.uploader);
+      const dur = formatDuration(data.duration);
+      if (dur) parts.push(dur);
+      parts.push(data.mode === 'audio' ? 'صوت' : 'فيديو');
+      resultSub.textContent = parts.join(' • ');
+
+      if (data.thumbnail && data.thumbnail.startsWith('http')) {
+        resultThumb.src = data.thumbnail;
+        resultThumb.classList.remove('hidden');
+      } else {
+        resultThumb.classList.add('hidden');
+      }
+
+      bestDirectLink.href = data.best.url;
+      formatsList.textContent = '';
+
+      (data.formats || []).forEach((fmt) => {
+        const row = document.createElement('div');
+        row.className = 'format-row';
+
+        const info = document.createElement('span');
+        const kindLabel = fmt.kind === 'audio' ? 'صوت' : 'فيديو';
+        const sizeLabel = formatBytes(fmt.filesize);
+        info.textContent = `${kindLabel} • ${fmt.label || fmt.ext}${sizeLabel ? ' • ' + sizeLabel : ''}`;
+
+        const actions = document.createElement('div');
+        actions.className = 'format-actions';
+
+        const direct = document.createElement('a');
+        direct.className = 'btn btn-secondary btn-sm';
+        direct.href = fmt.url;
+        direct.target = '_blank';
+        direct.rel = 'noopener noreferrer';
+        direct.textContent = 'رابط مباشر';
+
+        const proxyBtn = document.createElement('button');
+        proxyBtn.className = 'btn btn-secondary btn-sm';
+        proxyBtn.type = 'button';
+        proxyBtn.textContent = 'تحميل عبر السيرفر';
+        proxyBtn.addEventListener('click', () => downloadViaServer(fmt, data.title, proxyBtn));
+
+        actions.appendChild(direct);
+        actions.appendChild(proxyBtn);
+        row.appendChild(info);
+        row.appendChild(actions);
+        formatsList.appendChild(row);
+      });
+    }
+
+    async function downloadViaServer(fmt, title, btn) {
+      btn.disabled = true;
+      btn.textContent = 'جاري التحميل...';
+      try {
+        const res = await fetch('/api/download', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            mediaUrl: fmt.url,
+            title: title || 'dmon_media',
+            ext: fmt.ext || 'mp4',
+          }),
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          showStatus(errData.error || 'تعذر تحميل الملف عبر السيرفر.', 'err');
+          return;
+        }
+        const blob = await res.blob();
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = objUrl;
+        a.download = `${(title || 'dmon_media').slice(0, 80)}.${fmt.ext || 'mp4'}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+        showStatus('بدأ تنزيل الملف!', 'ok');
+      } catch {
+        showStatus('حدث خطأ أثناء تحميل الملف.', 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'تحميل عبر السيرفر';
+      }
+    }
+
+    saveHistoryBtn.addEventListener('click', async () => {
+      if (!lastResult) return;
+      const user = await ensureSignedIn();
+      if (!user) return;
+      saveHistoryBtn.disabled = true;
+      try {
+        const rawThumb = (lastResult.thumbnail || '').trim();
+        const safeThumb = /^https?:\/\//i.test(rawThumb) ? rawThumb.slice(0, 2048) : '';
+        const rawDuration = typeof lastResult.duration === 'number' && Number.isFinite(lastResult.duration)
+          ? lastResult.duration
+          : 0;
+        const safeDuration = Math.min(864000, Math.max(0, rawDuration));
+        const docData = {
+          ownerId: user.uid,
+          sourceUrl: (lastResult.webpageUrl || urlInput.value.trim()).slice(0, 2048),
+          title: (lastResult.title || 'بدون عنوان').slice(0, 300),
+          mode: lastResult.mode === 'audio' ? 'audio' : 'video',
+          ext: (lastResult.best?.ext || 'mp4').slice(0, 16),
+          thumbnail: safeThumb,
+          uploader: (lastResult.uploader || '').slice(0, 200),
+          duration: safeDuration,
+          createdAt: serverTimestamp(),
+        };
+        await addDoc(collection(db, 'downloads'), docData);
+        showStatus('تم الحفظ في سجل حسابك!', 'ok');
+      } catch (err) {
+        try {
+          handleFirestoreError(err, OperationType.CREATE, 'downloads');
+        } catch {
+          showStatus('تعذر حفظ العنصر في السجل.', 'err');
+        }
+      } finally {
+        saveHistoryBtn.disabled = false;
+      }
+    });
+
+    extractForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideStatus();
+      const url = urlInput.value.trim();
+      const mode = document.querySelector('input[name="mode"]:checked')?.value || 'video';
+      if (!url) {
+        showStatus('الرجاء إدخال رابط الفيديو أولاً!', 'err');
+        return;
+      }
+
+      extractBtn.disabled = true;
+      showStatus('جاري تحليل الرابط واستخراج الجودات...', 'info');
+      try {
+        const res = await fetch('/api/extract', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ url, mode }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showStatus(data.error || 'فشلت عملية الاستخراج.', 'err');
+          return;
+        }
+        renderResult(data);
+        showStatus('تم استخراج روابط التحميل بنجاح!', 'ok');
+      } catch {
+        showStatus('تعذر الاتصال بالسيرفر، حاول مرة أخرى.', 'err');
+      } finally {
+        extractBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

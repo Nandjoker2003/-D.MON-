@@ -1,0 +1,61 @@
+{
+  "entities": {
+    "DownloadItem": {
+      "title": "Download Item",
+      "description": "A video or audio extraction record saved by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who saved this record.",
+          "maxLength": 128
+        },
+        "sourceUrl": {
+          "type": "string",
+          "description": "Original video/audio URL submitted by the user.",
+          "maxLength": 2048
+        },
+        "title": {
+          "type": "string",
+          "description": "Extracted media title.",
+          "maxLength": 300
+        },
+        "mode": {
+          "type": "string",
+          "description": "Extraction mode: video or audio.",
+          "pattern": "^(video|audio)$"
+        },
+        "ext": {
+          "type": "string",
+          "description": "File extension of the best extracted format.",
+          "maxLength": 16
+        },
+        "thumbnail": {
+          "type": "string",
+          "description": "Optional thumbnail image URL.",
+          "maxLength": 2048
+        },
+        "uploader": {
+          "type": "string",
+          "description": "Optional channel or uploader name.",
+          "maxLength": 200
+        },
+        "duration": {
+          "type": "number",
+          "description": "Optional duration in seconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Firestore server timestamp when the item was saved."
+        }
+      },
+      "required": ["ownerId", "sourceUrl", "title", "mode", "ext", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/downloads/{downloadId}": {
+      "schema": "DownloadItem",
+      "description": "Per-user saved video/audio extraction history."
+    }
+  }
+}
